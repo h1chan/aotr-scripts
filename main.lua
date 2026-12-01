@@ -8,7 +8,7 @@ local oldNamecall
 oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
     local method = getnamecallmethod()
     if method == "FireServer" or method == "InvokeServer" then
-        print("[REMOTE]"), self:GetFullName(), ...)
+        print("[REMOTE]", self:GetFullName(), ...)
     end
     return oldNamecall(self, ...)
 end)
