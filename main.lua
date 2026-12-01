@@ -32,7 +32,7 @@ elseif getrawmetatable then
     local mt = getrawmetatable(game)
     local old = mt.__namecall
     setreadonly(mt, false)
-    mt.__namecall = newcсlosure(function(self, ...)
+    mt.__namecall = newcclosure(function(self, ...)
         local m = getnamecallmethod()
         if m == "FireServer" or m == "InvokeServer" then
             print("[REMOTE]", self:GetFullName(), ...)
