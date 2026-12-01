@@ -1,14 +1,48 @@
-for _, obj  in  ipairs(game:GetDescendants()) do
-    if obj:IsA("RemoteEvent") then
-        print(obj:GetFullName())
+local RS = game:GetService("ReplicatedStorage")
+
+-- all net objects in the game
+print("=== GAME REMOTES ===")
+local assets = RS:FindFirstChild("Assets")
+if assets then
+    for _, obj in  ipairs(assets:GetDescendants()) do
+        if obj:IsA("RemoteEvent")
+        or obj:IsA("UnreliableRemoteEvent")
+        or obj:IsA("RemoteFunction") then
+            print(obj.ClassName, obj:GetFullName())
+        end
     end
 end
 
-local oldNamecall
-oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
-    local method = getnamecallmethod()
-    if method == "FireServer" or method == "InvokeServer" then
-        print("[REMOTE]", self:GetFullName(), ...)
-    end
-    return oldNamecall(self, ...)
-end)
+-- various hook methods
+local hooked = false
+
+if hookmetamethod then
+    local old
+    old = hookmetamethod(game, "__namecall", function(self, ...)
+        local m = getnamecallmethod()
+        if m == "FireServer" or m == "InvokeServer" then
+            print("[REMOTE]", self:GetFullName(), ...)
+        end
+        return old(self, ...)
+    end)
+    hooked = true
+    print("HOOK: methametamethod")
+
+elseif getrawmetatable then
+    local mt = getrawmetatable(game)
+    local old = mt.__namecall
+    setreadonly(mt, false)
+    mt.__namecall = newclosure(function(self, ...)
+        local m = getnamecallmethod()
+        if m == "FireServer" or m == "InvokeServer" then
+            print("[REMOTE]", self.GetFullName(), ...)
+        end
+        return old(self, ...)
+    end)
+    setreadonly(mt,true)
+    hooked = true
+    print("HOOK: getrawmetatable")
+
+else
+    print("HOOK: false there is no hookmetamethod or getrawmetatable")
+end
