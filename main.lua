@@ -26,16 +26,16 @@ if hookmetamethod then
         return old(self, ...)
     end)
     hooked = true
-    print("HOOK: methametamethod")
+    print("HOOK: hookmetamethod")
 
 elseif getrawmetatable then
     local mt = getrawmetatable(game)
     local old = mt.__namecall
     setreadonly(mt, false)
-    mt.__namecall = newclosure(function(self, ...)
+    mt.__namecall = newcсlosure(function(self, ...)
         local m = getnamecallmethod()
         if m == "FireServer" or m == "InvokeServer" then
-            print("[REMOTE]", self.GetFullName(), ...)
+            print("[REMOTE]", self:GetFullName(), ...)
         end
         return old(self, ...)
     end)
